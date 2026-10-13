@@ -1,7 +1,5 @@
 package com.engineeringdigest.RestApi;
 
-import java.util.concurrent.atomic.AtomicInteger;
-
 public class User {
     private int id;
 
@@ -13,12 +11,12 @@ public class User {
         this.id = id;
     }
 
-    public String getName() {
-        return name;
+    public String getFullname() {
+        return fullname;
     }
 
-    public void setName(String name) {
-        this.name = name;
+    public void setFullname(String fullname) {
+        this.fullname = fullname;
     }
 
     public int getAge() {
@@ -29,6 +27,6 @@ public class User {
         this.age = age;
     }
 
-    private String name;
+    private String fullname;
     private int age;
 }
