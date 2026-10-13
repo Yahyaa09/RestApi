@@ -1,0 +1,71 @@
+# ==========================================
+# Build Outputs & Compiled Files
+# ==========================================
+target/
+*.class
+*.jar
+*.war
+*.ear
+*.nar
+*.zip
+*.tar.gz
+*.rar
+
+# ==========================================
+# IntelliJ IDEA (.idea directory shown)
+# ==========================================
+.idea/
+*.iws
+*.iml
+*.ipr
+out/
+
+# ==========================================
+# Eclipse & Other IDEs
+# ==========================================
+.settings/
+.classpath
+.project
+.factorypath
+
+# NetBeans
+/nbproject/private/
+/build/
+/nbbuild/
+/dist/
+
+# Visual Studio Code
+.vscode/
+
+# ==========================================
+# Environment & Local Configuration Files
+# ==========================================
+*.env
+*.env.local
+*.properties.local
+application-local.yml
+application-local.properties
+
+# ==========================================
+# OS Generated Files
+# ==========================================
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# ==========================================
+# Logs & Database
+# ==========================================
+*.log
+*.sqlite
+*.h2.db
+
+# ==========================================
+# Maven Wrapper (Uncomment ONLY if you want 
+# to exclude the wrapper binaries)
+# ==========================================
+# !.mvn/wrapper/maven-wrapper.jar
