@@ -55,6 +55,13 @@
 			<scope>compile</scope>
 		</dependency>
 
+        <dependency>
+            <groupId>org.hibernate</groupId>
+            <artifactId>hibernate-validator</artifactId>
+            <version>9.0.0.Beta3</version>
+            <scope>compile</scope>
+        </dependency>
+
 	</dependencies>
 
 	<build>
