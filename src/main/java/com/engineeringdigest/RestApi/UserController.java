@@ -1,6 +1,6 @@
 package com.engineeringdigest.RestApi;
 
-import org.springframework.beans.factory.annotation.Autowired;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -12,8 +12,11 @@ import java.util.concurrent.atomic.AtomicInteger;
 public class UserController {
     private Map<Integer, User> userStorage = new HashMap<>();
     AtomicInteger id = new AtomicInteger(1);
-    @Autowired
-    private UserMapper userMapper;
+    private final UserMapper userMapper;
+
+    public UserController(UserMapper userMapper) {
+        this.userMapper = userMapper;
+    }
 
     @GetMapping
     public List<User> getUsers()
@@ -31,16 +34,14 @@ public class UserController {
     }
 
     @PostMapping
-    private UserResponse createUser(@RequestBody UserRequest request)
+    public UserResponse createUser(@RequestBody @Valid UserRequest request)
     {
         User user = userMapper.toUser(request);
-        int id = this.id.getAndIncrement();
-        user.setId(id);
-        userStorage.put(id,user);
+        int generatedId = this.id.getAndIncrement();
+        user.setId(generatedId);
+        userStorage.put(generatedId,user);
 
-        UserResponse response = userMapper.toUserResponse(user);
-
-        return response;
+        return userMapper.toUserResponse(user);
     }
 
     @PutMapping("/user/{id}")
@@ -58,17 +59,17 @@ public class UserController {
         {
             userStorage.get(id).setAge(user.getAge());
         }
-        if(user.getFullname()!= null && user.getFullname()!= "")
+        if(user.getFullname()!= null && !user.getFullname().isBlank())
         {
             userStorage.get(id).setFullname(user.getFullname());
         }
         return userStorage.get(id);
     }
 
-    @DeleteMapping("/user/{id0}")
+    @DeleteMapping("/user/{id}")
     public ResponseEntity<Void> deleteUser(@PathVariable int id)
     {
-        User removeUser = userStorage.remove(id);
+        userStorage.remove(id);
         return ResponseEntity.noContent().build();
     }
 
