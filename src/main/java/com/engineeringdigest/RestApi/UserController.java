@@ -44,7 +44,7 @@ public class UserController {
     }
 
     @PutMapping("/user/{id}")
-    public UserResponse replaceUser(@PathVariable int id, @RequestBody UserRequest userRequest)
+    public UserResponse replaceUser(@PathVariable int id, @RequestBody @Valid UserRequest userRequest)
     {
         if (!userStorage.containsKey(id)) {
             throw new ResourceNotFoundException("User with id " + id + " not found");
@@ -56,7 +56,7 @@ public class UserController {
     }
 
     @PatchMapping("/user/{id}")
-    public UserResponse updateUser(@PathVariable int id, @RequestBody UserRequest userRequest)
+    public UserResponse updateUser(@PathVariable int id, @RequestBody @Valid UserRequest userRequest)
     {
         if (!userStorage.containsKey(id)) {
             throw new ResourceNotFoundException("User with id " + id + " not found");
