@@ -1,5 +1,7 @@
 package com.engineeringdigest.RestApi;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -7,6 +9,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
 
+@Tag(name = "User API", description = "API for managing users")
 @RestController
 public class UserController {
     private final Map<Integer, User> userStorage = new HashMap<>();
@@ -18,12 +21,14 @@ public class UserController {
     }
 
     @GetMapping("/users")
+    @Operation(summary = "Get all users", description = "Retrieve a list of all users")
     public List<UserResponse> getUsers()
     {
         return userStorage.values().stream().map(userMapper::toUserResponse).toList();
     }
 
     @GetMapping("/user/{id}")
+    @Operation(summary = "Get user by ID", description = "Retrieve a user by their ID")
     public ResponseEntity<UserResponse> getUser(@PathVariable int id)
     {
         if (!userStorage.containsKey(id)) {
@@ -33,6 +38,7 @@ public class UserController {
     }
 
     @PostMapping("/user")
+    @Operation(summary = "Create user", description = "Create a new user")
     public UserResponse createUser(@RequestBody @Valid UserRequest request)
     {
         User user = userMapper.toUser(request);
@@ -44,6 +50,7 @@ public class UserController {
     }
 
     @PutMapping("/user/{id}")
+    @Operation(summary = "Replace user", description = "Replace an existing user with a new one")
     public UserResponse replaceUser(@PathVariable int id, @RequestBody @Valid UserRequest userRequest)
     {
         if (!userStorage.containsKey(id)) {
@@ -56,6 +63,7 @@ public class UserController {
     }
 
     @PatchMapping("/user/{id}")
+    @Operation(summary = "Update user", description = "Update an existing user")
     public UserResponse updateUser(@PathVariable int id, @RequestBody @Valid UserRequest userRequest)
     {
         if (!userStorage.containsKey(id)) {
@@ -72,7 +80,8 @@ public class UserController {
     }
 
     @DeleteMapping("/user/{id}")
-    public ResponseEntity<Void> deleteUser(@PathVariable int id)
+    @Operation(summary = "Delete user", description = "Delete a user by their ID")
+      public ResponseEntity<Void> deleteUser(@PathVariable int id)
     {
         if (!userStorage.containsKey(id)) {
             throw new ResourceNotFoundException("User with id " + id + " not found");
