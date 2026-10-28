@@ -1,12 +1,12 @@
-package com.engineeringdigest.RestApi;
+package com.engineeringdigest.RestApi.dto;
 
 import lombok.Getter;
 import lombok.Setter;
 
 @Getter
 @Setter
-public class User {
+public class UserResponse {
     private int id;
-    private String fullname;
+    private String name;
     private int age;
 }

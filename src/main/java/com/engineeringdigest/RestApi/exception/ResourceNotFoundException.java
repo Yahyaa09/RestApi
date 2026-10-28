@@ -1,4 +1,4 @@
-package com.engineeringdigest.RestApi;
+package com.engineeringdigest.RestApi.exception;
 
 public class ResourceNotFoundException extends RuntimeException {
     public ResourceNotFoundException(String message) {
