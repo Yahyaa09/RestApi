@@ -1,4 +1,4 @@
-package com.engineeringdigest.RestApi;
+package com.engineeringdigest.RestApi.dto;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;

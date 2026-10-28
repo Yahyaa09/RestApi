@@ -1,5 +1,12 @@
-package com.engineeringdigest.RestApi;
+package com.engineeringdigest.RestApi.controller;
 
+import com.engineeringdigest.RestApi.dto.UserPatchRequest;
+import com.engineeringdigest.RestApi.dto.UserRequest;
+import com.engineeringdigest.RestApi.dto.UserResponse;
+import com.engineeringdigest.RestApi.mapper.UserMapper;
+import com.engineeringdigest.RestApi.model.User;
+import com.engineeringdigest.RestApi.repository.UserRepository;
+import com.engineeringdigest.RestApi.utils.UserUtils;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -7,34 +14,33 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.*;
-import java.util.concurrent.atomic.AtomicInteger;
 
 @Tag(name = "User API", description = "API for managing users")
 @RestController
 public class UserController {
-    private final Map<Integer, User> userStorage = new HashMap<>();
-    private final AtomicInteger userIdSequence = new AtomicInteger(1);
     private final UserMapper userMapper;
+    private final UserRepository userRepository;
 
-    public UserController(UserMapper userMapper) {
+    public UserController(UserMapper userMapper, UserRepository userRepository) {
         this.userMapper = userMapper;
+        this.userRepository = userRepository;
     }
 
     @GetMapping("/users")
     @Operation(summary = "Get all users", description = "Retrieve a list of all users")
     public List<UserResponse> getUsers()
     {
-        return userStorage.values().stream().map(userMapper::toUserResponse).toList();
+        return userRepository.findAll().stream()
+                .map(userMapper::toUserResponse)
+                .toList();
     }
 
     @GetMapping("/user/{id}")
     @Operation(summary = "Get user by ID", description = "Retrieve a user by their ID")
     public ResponseEntity<UserResponse> getUser(@PathVariable int id)
     {
-        if (!userStorage.containsKey(id)) {
-            throw new ResourceNotFoundException("User with id " + id + " not found");
-        }
-        return ResponseEntity.ok(userMapper.toUserResponse(userStorage.get(id)));
+        User user = UserUtils.getUserOrThrow(userRepository, id);
+        return ResponseEntity.ok(userMapper.toUserResponse(user));
     }
 
     @PostMapping("/user")
@@ -42,10 +48,7 @@ public class UserController {
     public UserResponse createUser(@RequestBody @Valid UserRequest request)
     {
         User user = userMapper.toUser(request);
-        int generatedId = userIdSequence.getAndIncrement();
-        user.setId(generatedId);
-        userStorage.put(generatedId, user);
-
+        user = userRepository.save(user);
         return userMapper.toUserResponse(user);
     }
 
@@ -53,40 +56,37 @@ public class UserController {
     @Operation(summary = "Replace user", description = "Replace an existing user with a new one")
     public UserResponse replaceUser(@PathVariable int id, @RequestBody @Valid UserRequest userRequest)
     {
-        if (!userStorage.containsKey(id)) {
-            throw new ResourceNotFoundException("User with id " + id + " not found");
-        }
+        UserUtils.getUserOrThrow(userRepository, id);
         User user = userMapper.toUser(userRequest);
         user.setId(id);
-        userStorage.put(id, user);
+        userRepository.update(user);
         return userMapper.toUserResponse(user);
     }
 
     @PatchMapping("/user/{id}")
     @Operation(summary = "Update user", description = "Update an existing user")
-    public UserResponse updateUser(@PathVariable int id, @RequestBody @Valid UserRequest userRequest)
+    public UserResponse updateUser(@PathVariable int id, @RequestBody @Valid UserPatchRequest userPatchRequest)
     {
-        if (!userStorage.containsKey(id)) {
-            throw new ResourceNotFoundException("User with id " + id + " not found");
+
+        User existingUser = UserUtils.getUserOrThrow(userRepository, id);
+        User newUser = userMapper.toUser(userPatchRequest);
+
+        if(newUser.getFullname() != null) {
+            existingUser.setFullname(newUser.getFullname());
         }
-        User user = userMapper.toUser(userRequest);
-        if (user.getAge() > 0) {
-            userStorage.get(id).setAge(user.getAge());
+        if(newUser.getAge() != 0) {
+            existingUser.setAge(newUser.getAge());
         }
-        if (user.getFullname() != null && !user.getFullname().isBlank()) {
-            userStorage.get(id).setFullname(user.getFullname());
-        }
-        return userMapper.toUserResponse(userStorage.get(id));
+        userRepository.update(existingUser);
+        return userMapper.toUserResponse(existingUser);
     }
 
     @DeleteMapping("/user/{id}")
     @Operation(summary = "Delete user", description = "Delete a user by their ID")
       public ResponseEntity<Void> deleteUser(@PathVariable int id)
-    {
-        if (!userStorage.containsKey(id)) {
-            throw new ResourceNotFoundException("User with id " + id + " not found");
-        }
-        userStorage.remove(id);
+      {
+          UserUtils.getUserOrThrow(userRepository, id);
+          userRepository.deleteById(id);
         return ResponseEntity.noContent().build();
     }
 

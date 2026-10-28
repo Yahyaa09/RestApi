@@ -1,4 +1,4 @@
-package com.engineeringdigest.RestApi;
+package com.engineeringdigest.RestApi.exception;
 
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
