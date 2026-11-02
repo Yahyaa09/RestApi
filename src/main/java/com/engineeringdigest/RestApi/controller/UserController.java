@@ -28,11 +28,11 @@ public class UserController {
 
     @GetMapping("/users")
     @Operation(summary = "Get all users", description = "Retrieve a list of all users")
-    public List<UserResponse> getUsers()
+    public ResponseEntity<List<UserResponse>> getUsers()
     {
-        return userRepository.findAll().stream()
+        return ResponseEntity.ok(userRepository.findAll().stream()
                 .map(userMapper::toUserResponse)
-                .toList();
+                .toList());
     }
 
     @GetMapping("/user/{id}")
@@ -45,27 +45,26 @@ public class UserController {
 
     @PostMapping("/user")
     @Operation(summary = "Create user", description = "Create a new user")
-    public UserResponse createUser(@RequestBody @Valid UserRequest request)
+    public ResponseEntity<UserResponse> createUser(@RequestBody @Valid UserRequest request)
     {
         User user = userMapper.toUser(request);
         user = userRepository.save(user);
-        return userMapper.toUserResponse(user);
+        return ResponseEntity.status(201).body(userMapper.toUserResponse(user));
     }
 
     @PutMapping("/user/{id}")
     @Operation(summary = "Replace user", description = "Replace an existing user with a new one")
-    public UserResponse replaceUser(@PathVariable int id, @RequestBody @Valid UserRequest userRequest)
+    public ResponseEntity<UserResponse> replaceUser(@PathVariable int id, @RequestBody @Valid UserRequest userRequest)
     {
-        UserUtils.getUserOrThrow(userRepository, id);
-        User user = userMapper.toUser(userRequest);
+        User user = UserUtils.getUserOrThrow(userRepository, id);
         user.setId(id);
-        userRepository.update(user);
-        return userMapper.toUserResponse(user);
+        userRepository.save(user);
+        return ResponseEntity.ok(userMapper.toUserResponse(user));
     }
 
     @PatchMapping("/user/{id}")
     @Operation(summary = "Update user", description = "Update an existing user")
-    public UserResponse updateUser(@PathVariable int id, @RequestBody @Valid UserPatchRequest userPatchRequest)
+    public ResponseEntity<UserResponse> updateUser(@PathVariable int id, @RequestBody @Valid UserPatchRequest userPatchRequest)
     {
 
         User existingUser = UserUtils.getUserOrThrow(userRepository, id);
@@ -77,8 +76,8 @@ public class UserController {
         if(newUser.getAge() != 0) {
             existingUser.setAge(newUser.getAge());
         }
-        userRepository.update(existingUser);
-        return userMapper.toUserResponse(existingUser);
+        userRepository.save(existingUser);
+        return ResponseEntity.ok(userMapper.toUserResponse(existingUser));
     }
 
     @DeleteMapping("/user/{id}")
@@ -90,4 +89,13 @@ public class UserController {
         return ResponseEntity.noContent().build();
     }
 
+    @GetMapping("/users/search")
+    @Operation(summary = "Search users", description = "Search for users by name and age")
+    public ResponseEntity<List<UserResponse>> searchUsers(@RequestParam String name, @RequestParam int age) {
+        List<User> users = userRepository.findByFullnameContainingIgnoreCaseAndAgeGreaterThanEqual(name, age);
+        List<UserResponse> userResponses = users.stream()
+                .map(userMapper::toUserResponse)
+                .toList();
+        return ResponseEntity.ok(userResponses);
+        }
 }
