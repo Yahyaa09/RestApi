@@ -1,14 +1,13 @@
 package com.engineeringdigest.RestApi.mapper;
-import com.engineeringdigest.RestApi.dto.UserPatchRequest;
+import com.engineeringdigest.RestApi.dto.*;
+import com.engineeringdigest.RestApi.model.Post;
 import com.engineeringdigest.RestApi.model.User;
-import com.engineeringdigest.RestApi.dto.UserRequest;
-import com.engineeringdigest.RestApi.dto.UserResponse;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.MappingConstants;
 
 @Mapper(componentModel = MappingConstants.ComponentModel.SPRING)  //convert the result to bean
-public interface UserMapper {
+public interface GlobalMapper {
     @Mapping(target = "fullname", source = "name")  //maps the name to fullname
     User toUser (UserRequest userRequest);
 
@@ -17,4 +16,8 @@ public interface UserMapper {
 
     @Mapping(target = "name", source = "fullname")//converts the UserRequest to User
     UserResponse toUserResponse(User user);  //converts the User to userResponse
+
+    Post toPost(PostRequest postRequest);
+
+    PostResponse toPostResponse(Post post);
 }
