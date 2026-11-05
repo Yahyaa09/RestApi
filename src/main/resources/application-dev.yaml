@@ -1,0 +1,14 @@
+spring:
+  application:
+    name: RestApi
+  datasource:
+    url: jdbc:mysql://localhost:3306/bootcamp
+    username: root
+    password: ''
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+
