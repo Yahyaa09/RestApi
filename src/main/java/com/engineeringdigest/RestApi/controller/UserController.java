@@ -3,102 +3,74 @@ package com.engineeringdigest.RestApi.controller;
 import com.engineeringdigest.RestApi.dto.UserPatchRequest;
 import com.engineeringdigest.RestApi.dto.UserRequest;
 import com.engineeringdigest.RestApi.dto.UserResponse;
-import com.engineeringdigest.RestApi.mapper.GlobalMapper;
-import com.engineeringdigest.RestApi.model.User;
-import com.engineeringdigest.RestApi.repository.UserRepository;
-import com.engineeringdigest.RestApi.utils.UserUtils;
+import com.engineeringdigest.RestApi.service.UserService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
-import lombok.extern.slf4j.Slf4j;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.*;
+import java.util.List;
 
 @Tag(name = "User API", description = "API for managing users")
 @RestController
-@Slf4j
+@RequiredArgsConstructor
 public class UserController {
-    private final GlobalMapper globalMapper;
-    private final UserRepository userRepository;
 
-    public UserController(GlobalMapper globalMapper, UserRepository userRepository) {
-        this.globalMapper = globalMapper;
-        this.userRepository = userRepository;
-    }
+    private final UserService userService;
 
     @GetMapping("/users")
     @Operation(summary = "Get all users", description = "Retrieve a list of all users")
     public ResponseEntity<List<UserResponse>> getUsers()
     {
-        List<UserResponse> userResponses = userRepository.findAll().stream()
-                .map(globalMapper::toUserResponse)
-                .toList();
-        return ResponseEntity.ok(userResponses);
+        List<UserResponse> allUsers = userService.getAllUsers();
+        return ResponseEntity.ok(allUsers);
     }
 
     @GetMapping("/user/{id}")
     @Operation(summary = "Get user by ID", description = "Retrieve a user by their ID")
-    public ResponseEntity<UserResponse> getUser(@PathVariable int id)
+    public ResponseEntity<UserResponse> getUserById(@PathVariable int id)
     {
-        User user = UserUtils.getUserOrThrow(userRepository, id);
-        return ResponseEntity.ok(globalMapper.toUserResponse(user));
+        UserResponse userResponse = userService.getUser(id);
+        return ResponseEntity.ok(userResponse);
     }
 
     @PostMapping("/user")
     @Operation(summary = "Create user", description = "Create a new user")
     public ResponseEntity<UserResponse> createUser(@RequestBody @Valid UserRequest request)
     {
-        User user = globalMapper.toUser(request);
-        user = userRepository.save(user);
-        return ResponseEntity.status(201).body(globalMapper.toUserResponse(user));
+        UserResponse userResponse = userService.createUser(request);
+        return ResponseEntity.status(201).body(userResponse);
     }
 
     @PutMapping("/user/{id}")
     @Operation(summary = "Replace user", description = "Replace an existing user with a new one")
     public ResponseEntity<UserResponse> replaceUser(@PathVariable int id, @RequestBody @Valid UserRequest userRequest)
     {
-        User user = UserUtils.getUserOrThrow(userRepository, id);
-        user.setId(id);
-        userRepository.save(user);
-        return ResponseEntity.ok(globalMapper.toUserResponse(user));
+        UserResponse userResponse = userService.replaceUser(id, userRequest);
+        return ResponseEntity.ok(userResponse);
     }
 
     @PatchMapping("/user/{id}")
     @Operation(summary = "Update user", description = "Update an existing user")
     public ResponseEntity<UserResponse> updateUser(@PathVariable int id, @RequestBody @Valid UserPatchRequest userPatchRequest)
     {
-
-        User existingUser = UserUtils.getUserOrThrow(userRepository, id);
-        User newUser = globalMapper.toUser(userPatchRequest);
-
-        if(newUser.getFullname() != null) {
-            existingUser.setFullname(newUser.getFullname());
-        }
-        if(newUser.getAge() != 0) {
-            existingUser.setAge(newUser.getAge());
-        }
-        userRepository.save(existingUser);
-        return ResponseEntity.ok(globalMapper.toUserResponse(existingUser));
+        UserResponse userResponse = userService.updateUser(id, userPatchRequest);
+        return ResponseEntity.ok(userResponse);
     }
 
     @DeleteMapping("/user/{id}")
     @Operation(summary = "Delete user", description = "Delete a user by their ID")
-      public ResponseEntity<Void> deleteUser(@PathVariable int id)
-      {
-          UserUtils.getUserOrThrow(userRepository, id);
-          userRepository.deleteById(id);
+    public ResponseEntity<Void> deleteUser(@PathVariable int id)
+    {
+        userService.deleteUser(id);
         return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/users/search")
     @Operation(summary = "Search users", description = "Search for users by name and age")
     public ResponseEntity<List<UserResponse>> searchUsers(@RequestParam String name, @RequestParam int age) {
-        List<User> users = userRepository.findByFullnameContainingIgnoreCaseAndAgeGreaterThanEqual(name, age);
-        List<UserResponse> userResponses = users.stream()
-                .map(globalMapper::toUserResponse)
-                .toList();
-        return ResponseEntity.ok(userResponses);
-        }
+        return ResponseEntity.ok(userService.searchUsers(name, age));
+    }
 }
