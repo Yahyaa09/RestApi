@@ -10,6 +10,7 @@ import com.engineeringdigest.RestApi.utils.UserUtils;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -17,6 +18,7 @@ import java.util.*;
 
 @Tag(name = "User API", description = "API for managing users")
 @RestController
+@Slf4j
 public class UserController {
     private final GlobalMapper globalMapper;
     private final UserRepository userRepository;
@@ -30,9 +32,10 @@ public class UserController {
     @Operation(summary = "Get all users", description = "Retrieve a list of all users")
     public ResponseEntity<List<UserResponse>> getUsers()
     {
-        return ResponseEntity.ok(userRepository.findAll().stream()
+        List<UserResponse> userResponses = userRepository.findAll().stream()
                 .map(globalMapper::toUserResponse)
-                .toList());
+                .toList();
+        return ResponseEntity.ok(userResponses);
     }
 
     @GetMapping("/user/{id}")
