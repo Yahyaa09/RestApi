@@ -5,7 +5,6 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.ToString;
-
 import java.util.List;
 
 @Getter
@@ -19,6 +18,8 @@ public class User {
     @Column(name = "name")
     private String fullname;
     private int age;
+    private String password;
+    private String role;
 
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
     @ToString.Exclude

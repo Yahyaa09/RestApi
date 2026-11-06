@@ -4,6 +4,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 
 
 @Repository
@@ -13,5 +14,7 @@ public interface UserRepository extends JpaRepository<User, Integer> {
 
     List<User> findByFullnameContainingIgnoreCaseAndAgeGreaterThanEqual(String name, int age);
     // SELECT * FROM users WHERE name LIKE %name% AND age >= age ( GENERATED SQL QUERY)
+
+    Optional<User> findByFullname(String fullname);
 
 }
