@@ -11,19 +11,19 @@ import lombok.Setter;
 @Getter
 @Setter
 public class Profile {
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private int id;
-    @Size(max = 499, message = "Bio must be fewer than 500 characters")
-    private String bio;
-    @Size(max = 254, message = "Avatar URL must be fewer than 255 characters")
+  @Id
+  @GeneratedValue(strategy = GenerationType.IDENTITY)
+  private int id;
 
-    @Column(name = "avatar_url")
-    private String avatarUrl;
+  @Size(max = 499, message = "Bio must be fewer than 500 characters")
+  private String bio;
 
-    @OneToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "user_id")
-    @JsonIgnore
-    private User user;
+  @Size(max = 254, message = "Avatar URL must be fewer than 255 characters")
+  @Column(name = "avatar_url")
+  private String avatarUrl;
 
+  @OneToOne(fetch = FetchType.LAZY)
+  @JoinColumn(name = "user_id")
+  @JsonIgnore
+  private User user;
 }

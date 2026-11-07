@@ -5,11 +5,11 @@ import com.engineeringdigest.RestApi.model.User;
 import com.engineeringdigest.RestApi.repository.UserRepository;
 
 public final class UserUtils {
-    private UserUtils() {
-    }
+  private UserUtils() {}
 
-    public static User getUserOrThrow(UserRepository userRepository, int id) {
-        return userRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("User with id " + id + " not found"));
-    }
+  public static User getUserOrThrow(UserRepository userRepository, int id) {
+    return userRepository
+        .findById(id)
+        .orElseThrow(() -> new ResourceNotFoundException("User with id " + id + " not found"));
+  }
 }

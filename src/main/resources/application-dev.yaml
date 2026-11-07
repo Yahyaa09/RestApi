@@ -11,4 +11,6 @@ spring:
     properties:
       hibernate:
         format_sql: true
-
+  jwt:
+    secret: secretkeywhichislongenoughforjwt
+    expiration: 3600000

@@ -7,9 +7,9 @@ import lombok.Setter;
 @Getter
 @Setter
 public class UserResponse {
-    private int id;
-    private String name;
-    private int age;
-    private List<PostResponse> posts;
-    private String role;
+  private int id;
+  private String name;
+  private int age;
+  private List<PostResponse> posts;
+  private String role;
 }

@@ -5,8 +5,9 @@ import lombok.Data;
 
 @Data
 public class PostRequest {
-    @NotNull(message = "title is required")
-    private String title;
-    @NotNull(message = "context is required")
-    private String context;
+  @NotNull(message = "title is required")
+  private String title;
+
+  @NotNull(message = "context is required")
+  private String context;
 }
