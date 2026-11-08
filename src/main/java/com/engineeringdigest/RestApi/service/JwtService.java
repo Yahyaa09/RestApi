@@ -2,19 +2,20 @@ package com.engineeringdigest.RestApi.service;
 
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
+import java.nio.charset.StandardCharsets;
 import java.util.Date;
+import javax.crypto.SecretKey;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 
 @Service
 public class JwtService {
-  @Value("${jwt.secret}")
+  @Value("${spring.jwt.secret}")
   private String secretKey;
 
-  @Value("${jwt.expiration}")
+  @Value("${spring.jwt.expiration}")
   private long expirationTime;
 
   public String generateToken(UserDetails userDetails) {
@@ -25,18 +26,18 @@ public class JwtService {
         .subject(userDetails.getUsername())
         .issuedAt(now)
         .expiration(expiry)
-        .signWith(Keys.hmacShaKeyFor(Decoders.BASE64.decode(secretKey)), Jwts.SIG.HS512)
+        .signWith(signingKey(), Jwts.SIG.HS256)
         .compact();
   }
 
   public String extractUsername(String token) {
     Claims claims =
-        Jwts.parser()
-            .verifyWith(Keys.hmacShaKeyFor(Decoders.BASE64.decode(secretKey)))
-            .build()
-            .parseSignedClaims(token)
-            .getPayload();
+        Jwts.parser().verifyWith(signingKey()).build().parseSignedClaims(token).getPayload();
 
     return claims.getSubject();
+  }
+
+  private SecretKey signingKey() {
+    return Keys.hmacShaKeyFor(secretKey.getBytes(StandardCharsets.UTF_8));
   }
 }

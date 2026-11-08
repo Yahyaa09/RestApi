@@ -1,5 +1,8 @@
 package com.engineeringdigest.RestApi.service;
 
+import static com.engineeringdigest.RestApi.utils.AuthUtils.AuthenticateUser;
+import static com.engineeringdigest.RestApi.utils.AuthUtils.isAdmin;
+
 import com.engineeringdigest.RestApi.dto.UserPatchRequest;
 import com.engineeringdigest.RestApi.dto.UserRequest;
 import com.engineeringdigest.RestApi.dto.UserResponse;
@@ -7,18 +10,12 @@ import com.engineeringdigest.RestApi.mapper.GlobalMapper;
 import com.engineeringdigest.RestApi.model.User;
 import com.engineeringdigest.RestApi.repository.UserRepository;
 import com.engineeringdigest.RestApi.utils.UserUtils;
-
 import java.util.List;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.java.Log;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.access.AccessDeniedException;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-
-import javax.management.relation.Role;
 
 @Service
 @RequiredArgsConstructor
@@ -29,6 +26,7 @@ public class UserService {
   private final PasswordEncoder passwordEncoder;
 
   public List<UserResponse> getAllUsers() {
+    isAdmin("User {} tried to access the list of all users");
     List<UserResponse> users =
         userRepository.findAll().stream().map(globalMapper::toUserResponse).toList();
     log.info("Retrieved {} users", users.size());
@@ -36,13 +34,7 @@ public class UserService {
   }
 
   public UserResponse getUser(int id) throws AccessDeniedException {
-
-      Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-      User loggedInUser = (User) authentication.getPrincipal();
-      if(loggedInUser.getId() != id  && !loggedInUser.getRole().equals("ADMIN")) {
-          log.warn("User {} tried to access data of User {}", loggedInUser.getUsername(), id);
-          throw new AccessDeniedException("Access denied");
-      }
+    AuthenticateUser(id, "User {} tried to access data of User {}");
     User user = UserUtils.getUserOrThrow(userRepository, id);
     log.info("Retrieved user with id {}", id);
     return globalMapper.toUserResponse(user);
@@ -58,6 +50,8 @@ public class UserService {
   }
 
   public UserResponse replaceUser(int id, UserRequest userRequest) {
+
+    AuthenticateUser(id, "User {} attempted to replace User {}");
     User user = UserUtils.getUserOrThrow(userRepository, id);
     User replacement = globalMapper.toUser(userRequest);
     user.setFullname(replacement.getFullname());
@@ -68,6 +62,7 @@ public class UserService {
   }
 
   public UserResponse updateUser(int id, UserPatchRequest userPatchRequest) {
+    AuthenticateUser(id, "User {} attempted to update User {}");
     User user = UserUtils.getUserOrThrow(userRepository, id);
     User updates = globalMapper.toUser(userPatchRequest);
 
@@ -84,12 +79,14 @@ public class UserService {
   }
 
   public void deleteUser(int id) {
+    isAdmin("User {} tried to delete user {}", id);
     User user = UserUtils.getUserOrThrow(userRepository, id);
     userRepository.delete(user);
     log.info("Deleted user with id {}", id);
   }
 
   public List<UserResponse> searchUsers(String name, int age) {
+    isAdmin("User {} tried to search users");
     List<UserResponse> users =
         userRepository.findByFullnameContainingIgnoreCaseAndAgeGreaterThanEqual(name, age).stream()
             .map(globalMapper::toUserResponse)
