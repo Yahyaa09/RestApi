@@ -1,6 +1,7 @@
 package com.engineeringdigest.RestApi.controller;
 
 import com.engineeringdigest.RestApi.dto.UserPatchRequest;
+import com.engineeringdigest.RestApi.dto.UserListResponse;
 import com.engineeringdigest.RestApi.dto.UserRequest;
 import com.engineeringdigest.RestApi.dto.UserResponse;
 import com.engineeringdigest.RestApi.service.UserService;
@@ -13,6 +14,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+
 @Tag(name = "User API", description = "API for managing users")
 @RestController
 @RequiredArgsConstructor
@@ -22,9 +24,9 @@ public class UserController {
 
     @GetMapping("/users")
     @Operation(summary = "Get all users", description = "Retrieve a list of all users")
-    public ResponseEntity<List<UserResponse>> getUsers()
+    public ResponseEntity<UserListResponse> getUsers()
     {
-        List<UserResponse> allUsers = userService.getAllUsers();
+        UserListResponse allUsers = userService.getAllUsers();
         return ResponseEntity.ok(allUsers);
     }
 
