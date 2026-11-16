@@ -9,6 +9,7 @@ import com.engineeringdigest.RestApi.repository.UserRepository;
 import com.engineeringdigest.RestApi.utils.UserUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -19,6 +20,7 @@ import java.util.List;
 public class UserService {
     private final GlobalMapper globalMapper;
     private final UserRepository userRepository;
+    private final KafkaTemplate<String, String> kafkaTemplate;
 
     public List<UserResponse> getAllUsers() {
         List<UserResponse> users = userRepository.findAll().stream()
@@ -38,6 +40,20 @@ public class UserService {
         User user = globalMapper.toUser(request);
         user = userRepository.save(user);
         log.info("Created user with id {}", user.getId());
+        UserResponse userResponse = globalMapper.toUserResponse(user);
+
+        String event = " User Created | id : " + userResponse.getId() + "| name " + userResponse.getName();
+        kafkaTemplate.send("user-events", String.valueOf(userResponse.getId()), event).whenComplete((res, e) -> {
+
+            if (e == null) {
+                log.info("Event published at partition {} at offset {}",
+                        res.getRecordMetadata().partition(),
+                        res.getRecordMetadata().offset());
+            } else {
+                log.error("Failed to publish event for userID : {}", userResponse.getId());
+            }
+        });
+
         return globalMapper.toUserResponse(user);
     }
 
