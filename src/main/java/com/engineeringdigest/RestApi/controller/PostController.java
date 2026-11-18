@@ -2,6 +2,7 @@ package com.engineeringdigest.RestApi.controller;
 import com.engineeringdigest.RestApi.dto.PostRequest;
 import com.engineeringdigest.RestApi.dto.PostResponse;
 import com.engineeringdigest.RestApi.service.PostService;
+import document.PostDocument;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -24,4 +25,14 @@ public class PostController {
         List<PostResponse> postResponses = postService.getPostbyUser(userId);
         return ResponseEntity.ok(postResponses);
     }
+
+     @GetMapping("/search")
+    public ResponseEntity<List<PostDocument>> searchPosts(@RequestParam String query) {
+        return ResponseEntity.ok(postService.searchPosts(query));
+     }
+
+     @GetMapping("/search/tag")
+    public ResponseEntity<List<PostDocument>> searchByTag(@RequestParam String tag) {
+        return ResponseEntity.ok(postService.searchbyTag(tag));
+     }
 }
