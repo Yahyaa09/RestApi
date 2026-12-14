@@ -8,7 +8,7 @@ public class HomeController {
     @GetMapping("/")
     public String homepage()
     {
-        return "Hello";
+        return "Hello Yahyaa ! ";
     }
 
 }
