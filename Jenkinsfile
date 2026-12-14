@@ -5,6 +5,10 @@ pipeline {
         maven 'maven-3'
     }
 
+    triggers {
+        pollSCM('H/2 * * * *')
+    }
+
     environment {
         EC2_HOST = '3.25.63.174'
         EC2_USER = 'ec2-user'
