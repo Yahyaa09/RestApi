@@ -28,9 +28,9 @@ pipeline {
             steps {
                 withCredentials([sshUserPrivateKey(credentialsId: 'ec2-ssh-key', keyFileVariable: 'SSH_KEY')]) {
                     sh '''
-                        ssh -i "$SSH_KEY" $EC2_USER@$EC2_HOST sudo systemctl stop RestApi
-                        scp -i "$SSH_KEY" target/$JAR_NAME $EC2_USER@$EC2_HOST:/home/ec2-user/app/$JAR_NAME
-                        ssh -i "$SSH_KEY" $EC2_USER@$EC2_HOST sudo systemctl start RestApi
+                        ssh -i "$SSH_KEY" -o StrictHostKeyChecking=accept-new $EC2_USER@$EC2_HOST sudo systemctl stop RestApi
+                        scp -i "$SSH_KEY" -o StrictHostKeyChecking=accept-new target/$JAR_NAME $EC2_USER@$EC2_HOST:/home/ec2-user/app/$JAR_NAME
+                        ssh -i "$SSH_KEY" -o StrictHostKeyChecking=accept-new $EC2_USER@$EC2_HOST sudo systemctl start RestApi
                     '''
                 }
             }
